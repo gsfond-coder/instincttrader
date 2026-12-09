@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InstinctTrader - NQ breakout signals</title>
+<meta name="description" content="Intraday breakout signals for Nasdaq-100 futures (NQ and MNQ): one rule-based setup, posted live, logged forever.">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#F2A93B}a:hover{color:#FFC56B}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+@media (max-width:640px){.chartcol{overflow-x:auto}.chartcol>div{min-width:600px}}
+</style>
+</head>
+<body>
+<div style="background: #0B0B0D; color: #EEF1F6; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; min-height: 100vh">
+
+<header style="border-bottom: 1px solid #26262B">
+<div style="max-width: 1200px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; color: #EEF1F6; text-decoration: none; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="#6E9BFF" stroke-width="1.6" stroke-dasharray="3 2"></rect><rect x="12" y="15" width="14" height="9" rx="1.5" stroke="#F2A93B" stroke-width="1.6"></rect><path d="M14 13l-2 2" stroke="#F2A93B" stroke-width="1.6"></path></svg>
+InstinctTrader</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; font-weight: 500; flex: 1 1 auto">
+<a href="#method" style="color: #C9C9D1; text-decoration: none">Method</a>
+<a href="#record" style="color: #C9C9D1; text-decoration: none">Track record</a>
+<a href="#pricing" style="color: #C9C9D1; text-decoration: none">Pricing</a>
+<a href="#faq" style="color: #C9C9D1; text-decoration: none">FAQ</a>
+</nav>
+<div style="display: flex; gap: 10px">
+<a href="#login" style="min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #34343B; border-radius: 10px; color: #EEF1F6; text-decoration: none; font-weight: 600; font-size: 15px">Log in</a>
+<a href="#pricing" style="min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 10px; background: #F2A93B; color: #1B1408; text-decoration: none; font-weight: 700; font-size: 15px">Get the signals</a>
+</div>
+</div>
+</header>
+
+<main id="top">
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px clamp(16px, 4vw, 40px) 40px">
+<p style="margin: 0 0 18px; display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border: 1px solid #26262B; border-radius: 999px; font-size: 14px; color: #C9C9D1"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2EC4B6"></span>NQ and MNQ futures, US cash session, 1-minute chart</p>
+<h1 style="margin: 0; max-width: 860px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 700">One setup. Posted live. Logged forever.</h1>
+<p style="margin: 22px 0 0; max-width: 680px; font-size: 19px; color: #C9C9D1">Intraday breakout signals for Nasdaq-100 futures, built on one rule set: a threshold range, a volume push and a squeeze at the edge. Every subscriber gets the same entry, stop and target at the same second.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px">
+<a href="#pricing" style="min-height: 52px; padding: 0 26px; display: inline-flex; align-items: center; border-radius: 12px; background: #F2A93B; color: #1B1408; text-decoration: none; font-weight: 700; font-size: 17px">Get today's signals</a>
+<a href="#method" style="min-height: 52px; padding: 0 26px; display: inline-flex; align-items: center; border-radius: 12px; border: 1px solid #34343B; color: #EEF1F6; text-decoration: none; font-weight: 600; font-size: 17px">See how the method works</a>
+</div>
+<p style="margin: 16px 0 0; font-size: 13px; color: #A7A7B0">Not personal investment advice. Futures trading involves substantial risk of loss.</p>
+</section>
+
+<section aria-label="Example signal" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 88px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; background: #121215; border: 1px solid #26262B; border-radius: 20px; padding: 20px">
+<div class="chartcol" style="flex: 999 1 560px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 12px">
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 16px">NQZ6 <span style="color: #A7A7B0; font-weight: 500">1 min</span></p>
+<span style="font-size: 13px; color: #A7A7B0; border: 1px solid #34343B; border-radius: 999px; padding: 2px 10px">Example chart</span>
+</div>
+<div style="position: relative; height: 340px; overflow: hidden; border-radius: 10px; background: #0B0B0D repeating-linear-gradient(to bottom, transparent 0 67px, #18181C 67px 68px)">
+<div style="position: absolute; top: 0; bottom: 0; left: 29.22%; width: 7.78%; background: rgba(242,169,59,0.07)"></div>
+<div style="position: absolute; left: 2%; width: 27.22%; top: 8.89%; height: 12.78%; border: 1px dashed #6E9BFF; background: rgba(110,155,255,0.06); box-sizing: border-box"></div>
+<div style="position: absolute; left: 37%; width: 35%; top: 47.22%; height: 13.34%; border: 1px dashed #F2A93B; background: rgba(242,169,59,0.06); box-sizing: border-box"></div>
+<div style="position: absolute; left: 64.22%; width: 7.78%; top: 53.06%; height: 7.5%; border: 1px solid #2EC4B6; background: rgba(46,196,182,0.14); box-sizing: border-box"></div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 2%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 12.5%; height: 6.19%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 13.33%; height: 2.23%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 3.94%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 10.12%; height: 8.09%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.54%; height: 4.02%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 5.89%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 9.79%; height: 6.33%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.54%; height: 1.87%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 7.83%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 11.07%; height: 9.9%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 13.41%; height: 5.01%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 9.78%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 15.32%; height: 5.35%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 18.42%; height: 0.82%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 11.72%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 11.86%; height: 9.53%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 14.66%; height: 4.58%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 13.67%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 9.17%; height: 7.49%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.39%; height: 3.27%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 15.61%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 9.17%; height: 6.2%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.39%; height: 2.84%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 17.56%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 10.83%; height: 10.56%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 14.23%; height: 4.77%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 19.5%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 16.29%; height: 5.1%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 18.73%; height: 0.6%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 21.44%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 11.94%; height: 8.46%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 13.8%; height: 4.93%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 23.39%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 9.69%; height: 5.33%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.44%; height: 2.36%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 25.33%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 9.42%; height: 7.26%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 11.44%; height: 3.67%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 27.28%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 12.72%; height: 8.67%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 15.11%; height: 4.32%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 29.22%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 18.43%; height: 7.58%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 19.43%; height: 5.01%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 31.17%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 22.2%; height: 15.45%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 24.44%; height: 11.39%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 33.11%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 32.48%; height: 15.11%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 35.83%; height: 10.56%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 35.06%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 44.6%; height: 11.51%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 46.39%; height: 7.5%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 37%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 49.15%; height: 5.99%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 51.42%; height: 2.47%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 38.94%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 48.16%; height: 5%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.78%; height: 1.64%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 40.89%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 48.03%; height: 6.81%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.78%; height: 2.9%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 42.83%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 51.2%; height: 8.58%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 52.68%; height: 4%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 44.78%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 53.45%; height: 6.02%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 56.68%; height: 0.6%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 46.72%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 51.08%; height: 8.06%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 53.35%; height: 3.7%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 48.67%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 47.5%; height: 7.68%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.96%; height: 3.39%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 50.61%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 48.43%; height: 4.76%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.96%; height: 0.93%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 52.56%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 49.14%; height: 7.71%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 50.89%; height: 4.15%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 54.5%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 51.77%; height: 6.84%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 55.04%; height: 2.46%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 56.44%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 54.31%; height: 5.04%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 55.36%; height: 2.14%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 58.39%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 50.11%; height: 8.57%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 51.15%; height: 4.21%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 60.33%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 47.5%; height: 4.85%; background: #2EC4B6"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.86%; height: 1.29%; background: #2EC4B6; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 62.28%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 47.5%; height: 6.68%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 49.86%; height: 3.14%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 64.22%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 53%; height: 6.45%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 53%; height: 3.39%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 66.17%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 55.08%; height: 5.2%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 56.39%; height: 1.39%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 68.11%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 57.21%; height: 2.86%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 57.78%; height: 0.83%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; top: 0; bottom: 0; left: 70.06%; width: 1.94%">
+<div style="position: absolute; left: 50%; width: 1px; top: 58.05%; height: 2.23%; background: #FF7A66"></div>
+<div style="position: absolute; left: 18%; right: 18%; top: 58.61%; height: 0.83%; background: #FF7A66; border-radius: 1px"></div>
+</div>
+
+<div style="position: absolute; left: 72.6%; right: 3%; top: 52.22%; border-top: 1px solid #FF7A66"></div>
+<div style="position: absolute; left: 72.6%; right: 3%; top: 61.39%; border-top: 1px dashed #EEF1F6"></div>
+<div style="position: absolute; left: 72.6%; right: 3%; top: 90%; border-top: 1px solid #2EC4B6"></div>
+<span style="position: absolute; left: 2%; top: calc(8.89% - 24px); font-size: 13px; font-weight: 600; color: #8FB2FF">Threshold range</span>
+<span style="position: absolute; left: 29.22%; top: 6px; font-size: 13px; font-weight: 600; color: #F2A93B">Volume push</span>
+<span style="position: absolute; left: 37%; top: calc(47.22% - 24px); font-size: 13px; font-weight: 600; color: #F2A93B">Current range</span>
+<span style="position: absolute; left: 64.22%; top: calc(60.56% + 6px); font-size: 13px; font-weight: 600; color: #2EC4B6">Squeeze</span>
+<span style="position: absolute; right: 3%; top: calc(52.22% - 22px); font-size: 13px; font-weight: 600; color: #FF9A8A">Stop 21,251.50</span>
+<span style="position: absolute; right: 3%; top: calc(61.39% + 4px); font-size: 13px; font-weight: 600; color: #EEF1F6">Sell stop 21,240.25</span>
+<span style="position: absolute; right: 3%; top: calc(90% - 22px); font-size: 13px; font-weight: 600; color: #2EC4B6">Target 21,205.00</span>
+</div>
+<div style="position: relative; height: 54px; margin-top: 6px">
+
+<div style="position: absolute; bottom: 0; left: 2%; width: 1.94%; height: 25.52%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 3.94%; width: 1.94%; height: 31.85%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 5.89%; width: 1.94%; height: 37.63%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 7.83%; width: 1.94%; height: 34.53%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 9.78%; width: 1.94%; height: 27.73%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 11.72%; width: 1.94%; height: 19.4%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 13.67%; width: 1.94%; height: 41.98%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 15.61%; width: 1.94%; height: 31.34%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 17.56%; width: 1.94%; height: 34.74%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 19.5%; width: 1.94%; height: 41.62%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 21.44%; width: 1.94%; height: 39.77%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 23.39%; width: 1.94%; height: 25.74%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 25.33%; width: 1.94%; height: 42.37%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 27.28%; width: 1.94%; height: 40.82%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 29.22%; width: 1.94%; height: 86.82%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #F2A93B; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 31.17%; width: 1.94%; height: 75.79%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #F2A93B; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 33.11%; width: 1.94%; height: 80.96%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #F2A93B; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 35.06%; width: 1.94%; height: 97.73%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #F2A93B; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 37%; width: 1.94%; height: 28.55%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 38.94%; width: 1.94%; height: 29.02%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 40.89%; width: 1.94%; height: 33.97%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 42.83%; width: 1.94%; height: 29.9%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 44.78%; width: 1.94%; height: 34.49%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 46.72%; width: 1.94%; height: 35.91%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 48.67%; width: 1.94%; height: 36.41%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 50.61%; width: 1.94%; height: 27.12%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 52.56%; width: 1.94%; height: 38.66%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 54.5%; width: 1.94%; height: 39.3%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 56.44%; width: 1.94%; height: 21.99%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 58.39%; width: 1.94%; height: 23.72%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 60.33%; width: 1.94%; height: 29.88%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 62.28%; width: 1.94%; height: 41.97%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 64.22%; width: 1.94%; height: 20.85%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 66.17%; width: 1.94%; height: 14.75%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 68.11%; width: 1.94%; height: 12.76%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+<div style="position: absolute; bottom: 0; left: 70.06%; width: 1.94%; height: 14.31%; padding: 0 18%; box-sizing: border-box"><div style="height: 100%; background: #3A3A42; border-radius: 1px"></div></div>
+
+</div>
+</div>
+
+<div style="flex: 1 1 300px; min-width: 0; background: #18181C; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<p style="margin: 0; font-size: 13px; color: #A7A7B0">Example signal · posted 10:42:05 ET</p>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 700; color: #FF7A66; line-height: 1.1">Short NQZ6</p>
+<p style="margin: 0; font-size: 14px; color: #C9C9D1">Armed: waiting for the sell stop to trigger</p>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px">
+<dt style="color: #A7A7B0">Entry</dt><dd style="margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">21,240.25 sell stop</dd>
+<dt style="color: #A7A7B0">Stop</dt><dd style="margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: #FF9A8A">21,251.50 · 45 ticks</dd>
+<dt style="color: #A7A7B0">Target</dt><dd style="margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: #2EC4B6">21,205.00 · 141 ticks</dd>
+<dt style="color: #A7A7B0">Reward : risk</dt><dd style="margin: 0; text-align: right; font-weight: 600">3.1 : 1</dd>
+</dl>
+<div style="border-top: 1px solid #26262B; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #C9C9D1">
+<p style="margin: 0; font-weight: 600; color: #EEF1F6">Why this setup qualified</p>
+<p style="margin: 0; display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg>Threshold and current ranges marked</p>
+<p style="margin: 0; display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg>Push volume recorded, pullbacks on lower volume</p>
+<p style="margin: 0; display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg>Squeeze at the lower edge</p>
+<p style="margin: 0; display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg>Nearest level gives at least 1 : 1</p>
+</div>
+<p style="margin: auto 0 0; font-size: 13px; color: #A7A7B0">Sent to the web feed, Telegram and email at the same moment.</p>
+</div>
+</div>
+</section>
+
+<section id="method" style="border-top: 1px solid #1E1E23; background: #101013">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px clamp(16px, 4vw, 40px)">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em; max-width: 760px">Four conditions. All four, or no signal.</h2>
+<p style="margin: 16px 0 0; max-width: 640px; color: #C9C9D1; font-size: 17px">The rules are published in full. You can check every signal against them on the chart.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px">
+<div style="flex: 1 1 240px; background: #16161A; border: 1px solid #26262B; border-radius: 16px; padding: 22px">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#6E9BFF" stroke-width="2" aria-hidden="true"><rect x="5" y="12" width="30" height="16" rx="2" stroke-dasharray="4 3"></rect><path d="M10 22l4-4 4 3 4-4 4 3 4-2"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 19px">Threshold range</h3>
+<p style="margin: 0; color: #C9C9D1; font-size: 15px">Price goes sideways in a tight box. Its edges become the levels everyone watches.</p>
+</div>
+<div style="flex: 1 1 240px; background: #16161A; border: 1px solid #26262B; border-radius: 16px; padding: 22px">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#F2A93B" stroke-width="2" aria-hidden="true"><path d="M8 8l10 10 4-3 10 15"></path><path d="M26 30h6v-6"></path><path d="M8 36v-4M14 36v-9M20 36v-6"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 19px">Volume push</h3>
+<p style="margin: 0; color: #C9C9D1; font-size: 15px">An impulse leaves the box on high volume. That volume is the bar every later move is measured against.</p>
+</div>
+<div style="flex: 1 1 240px; background: #16161A; border: 1px solid #26262B; border-radius: 16px; padding: 22px">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#F2A93B" stroke-width="2" aria-hidden="true"><rect x="5" y="12" width="30" height="16" rx="2"></rect><path d="M9 24l5-7 4 5 5-6 4 4 4-3"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 19px">Current range</h3>
+<p style="margin: 0; color: #C9C9D1; font-size: 15px">A new range forms after the push. Weak pullbacks keep the trade with the push, strong counter-volume flips it.</p>
+</div>
+<div style="flex: 1 1 240px; background: #16161A; border: 1px solid #26262B; border-radius: 16px; padding: 22px">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true"><path d="M6 10l18 8M6 30l18-8"></path><path d="M24 20h10M30 15l5 5-5 5"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 19px">Squeeze and entry</h3>
+<p style="margin: 0; color: #C9C9D1; font-size: 15px">Price presses the edge. A stop order goes just beyond it, the stop behind the squeeze, the target at the nearest level.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="record" style="max-width: 1200px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px)">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em">Every signal, timestamped. Never edited.</h2>
+<p style="margin: 16px 0 0; max-width: 680px; color: #C9C9D1; font-size: 17px">Results count only live signals that reached their entry. A result in R is the profit or loss divided by the stop distance.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px">
+<div style="flex: 1 1 200px; border-top: 2px solid #F2A93B; padding-top: 14px"><p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; font-weight: 700">[WIN RATE]</p><p style="margin: 4px 0 0; color: #A7A7B0; font-size: 14px">Signals that reached target</p></div>
+<div style="flex: 1 1 200px; border-top: 2px solid #34343B; padding-top: 14px"><p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; font-weight: 700">[AVG R]</p><p style="margin: 4px 0 0; color: #A7A7B0; font-size: 14px">Average result per signal</p></div>
+<div style="flex: 1 1 200px; border-top: 2px solid #34343B; padding-top: 14px"><p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; font-weight: 700">[SIGNALS]</p><p style="margin: 4px 0 0; color: #A7A7B0; font-size: 14px">Signals since [START DATE]</p></div>
+<div style="flex: 1 1 200px; border-top: 2px solid #34343B; padding-top: 14px"><p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; font-weight: 700">[MAX DRAWDOWN]</p><p style="margin: 4px 0 0; color: #A7A7B0; font-size: 14px">Worst losing streak, in R</p></div>
+</div>
+<div style="margin-top: 36px; overflow-x: auto; border: 1px solid #26262B; border-radius: 14px">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums">
+<thead><tr style="background: #16161A; color: #A7A7B0; text-align: left"><th style="padding: 12px 16px; font-weight: 600">Posted</th><th style="padding: 12px 16px; font-weight: 600">Side</th><th style="padding: 12px 16px; font-weight: 600; text-align: right">Entry</th><th style="padding: 12px 16px; font-weight: 600; text-align: right">Stop</th><th style="padding: 12px 16px; font-weight: 600; text-align: right">Target</th><th style="padding: 12px 16px; font-weight: 600; text-align: right">Result</th></tr></thead>
+<tbody>
+
+<tr style="border-top: 1px solid #1E1E23"><td style="padding: 12px 16px; white-space: nowrap">Dec 8, 10:42 ET</td><td style="padding: 12px 16px; font-weight: 600; color: #FF9A8A">Short</td><td style="padding: 12px 16px; text-align: right">21,240.25</td><td style="padding: 12px 16px; text-align: right">21,251.50</td><td style="padding: 12px 16px; text-align: right">21,205.00</td><td style="padding: 12px 16px; text-align: right; font-weight: 700; color: #2EC4B6; white-space: nowrap">+3.1 R</td></tr>
+
+<tr style="border-top: 1px solid #1E1E23"><td style="padding: 12px 16px; white-space: nowrap">Dec 7, 11:18 ET</td><td style="padding: 12px 16px; font-weight: 600; color: #2EC4B6">Long</td><td style="padding: 12px 16px; text-align: right">21,102.75</td><td style="padding: 12px 16px; text-align: right">21,094.00</td><td style="padding: 12px 16px; text-align: right">21,121.50</td><td style="padding: 12px 16px; text-align: right; font-weight: 700; color: #FF9A8A; white-space: nowrap">-1.0 R</td></tr>
+
+<tr style="border-top: 1px solid #1E1E23"><td style="padding: 12px 16px; white-space: nowrap">Dec 7, 9:51 ET</td><td style="padding: 12px 16px; font-weight: 600; color: #2EC4B6">Long</td><td style="padding: 12px 16px; text-align: right">21,064.50</td><td style="padding: 12px 16px; text-align: right">21,058.25</td><td style="padding: 12px 16px; text-align: right">21,077.75</td><td style="padding: 12px 16px; text-align: right; font-weight: 700; color: #2EC4B6; white-space: nowrap">+2.1 R</td></tr>
+
+<tr style="border-top: 1px solid #1E1E23"><td style="padding: 12px 16px; white-space: nowrap">Dec 4, 14:06 ET</td><td style="padding: 12px 16px; font-weight: 600; color: #FF9A8A">Short</td><td style="padding: 12px 16px; text-align: right">21,318.00</td><td style="padding: 12px 16px; text-align: right">21,326.25</td><td style="padding: 12px 16px; text-align: right">21,301.50</td><td style="padding: 12px 16px; text-align: right; font-weight: 700; color: #A7A7B0; white-space: nowrap">Not triggered</td></tr>
+
+<tr style="border-top: 1px solid #1E1E23"><td style="padding: 12px 16px; white-space: nowrap">Dec 3, 10:15 ET</td><td style="padding: 12px 16px; font-weight: 600; color: #FF9A8A">Short</td><td style="padding: 12px 16px; text-align: right">21,410.25</td><td style="padding: 12px 16px; text-align: right">21,419.00</td><td style="padding: 12px 16px; text-align: right">21,397.75</td><td style="padding: 12px 16px; text-align: right; font-weight: 700; color: #2EC4B6; white-space: nowrap">+1.4 R</td></tr>
+
+</tbody>
+</table>
+</div>
+<p style="margin: 12px 0 0; font-size: 13px; color: #A7A7B0">Example rows. The live log lists every signal with its exact time.</p>
+</section>
+
+<section id="pricing" style="border-top: 1px solid #1E1E23; background: #101013">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px clamp(16px, 4vw, 40px)">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em">Same signal for everyone.</h2>
+<p style="margin: 16px 0 0; max-width: 640px; color: #C9C9D1; font-size: 17px">Pick when you see it. What you see never changes.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px">
+<div style="flex: 1 1 320px; background: #16161A; border: 1px solid #26262B; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 20px">Delayed</h3>
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; font-weight: 700">Free</p>
+<ul style="margin: 0; padding-left: 20px; color: #C9C9D1; display: grid; gap: 6px"><li>Signals 30 minutes after posting</li><li>Full public track record</li><li>Method rules and examples</li></ul>
+<a href="#signup" style="margin-top: auto; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #34343B; border-radius: 12px; color: #EEF1F6; text-decoration: none; font-weight: 600">Create free account</a>
+</div>
+<div style="flex: 1 1 320px; background: #1A1710; border: 1px solid #F2A93B; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 20px">Real time</h3>
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; font-weight: 700">[YOUR PRICE]<span style="font-size: 17px; font-weight: 500; color: #A7A7B0"> / month</span></p>
+<ul style="margin: 0; padding-left: 20px; color: #C9C9D1; display: grid; gap: 6px"><li>Signals the second the setup completes</li><li>Web feed, Telegram and email alerts</li><li>Chart of every setup with ranges marked</li><li>Cancel any time</li></ul>
+<a href="#signup" style="margin-top: auto; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #F2A93B; color: #1B1408; text-decoration: none; font-weight: 700">Start real-time signals</a>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="rules" style="max-width: 1200px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px)">
+<h2 id="rules" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em">What we do, and what we never do.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; margin-top: 36px">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg><span><b>One signal for all subscribers.</b> <span style="color: #C9C9D1">Same entry, stop and target, same moment.</span></span></p>
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg><span><b>The author trades the method.</b> <span style="color: #C9C9D1">He enters only after the signal has reached you.</span></span></p>
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#2EC4B6" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M3 8.5l3 3 7-7"></path></svg><span><b>Live results only.</b> <span style="color: #C9C9D1">Back-tests are labelled as hypothetical, next to the numbers.</span></span></p>
+</div>
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#FF7A66" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M4 4l8 8M12 4l-8 8"></path></svg><span><b>No personal advice.</b> <span style="color: #C9C9D1">We don't review your positions or account.</span></span></p>
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#FF7A66" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M4 4l8 8M12 4l-8 8"></path></svg><span><b>No account management or copy-trading.</b> <span style="color: #C9C9D1">You place every order yourself.</span></span></p>
+<p style="margin: 0; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#FF7A66" stroke-width="2" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M4 4l8 8M12 4l-8 8"></path></svg><span><b>No promised returns.</b> <span style="color: #C9C9D1">Losing days happen, and they stay in the log.</span></span></p>
+</div>
+</div>
+</section>
+
+<section id="faq" style="border-top: 1px solid #1E1E23; background: #101013">
+<div style="max-width: 880px; margin: 0 auto; padding: 80px clamp(16px, 4vw, 40px)">
+<h2 style="margin: 0 0 24px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em">Questions</h2>
+<details style="border-top: 1px solid #26262B; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px">Which broker do I need?</summary><p style="margin: 10px 0 0; color: #C9C9D1">Any futures broker that offers CME NQ or MNQ. Signals are price levels, so they work on any platform.</p></details>
+<details style="border-top: 1px solid #26262B; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px">When do signals come?</summary><p style="margin: 10px 0 0; color: #C9C9D1">Only during the US cash session, 9:30 to 16:00 New York time. Some days have none: no complete setup, no signal.</p></details>
+<details style="border-top: 1px solid #26262B; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px">Can you look at my trade?</summary><p style="margin: 10px 0 0; color: #C9C9D1">No. We publish one signal for all subscribers and don't give personal advice.</p></details>
+<details style="border-top: 1px solid #26262B; border-bottom: 1px solid #26262B; padding: 18px 0"><summary style="font-weight: 600; font-size: 18px">Is it available in my country?</summary><p style="margin: 10px 0 0; color: #C9C9D1">The service is not offered to residents of the United Kingdom. Check your local rules before subscribing.</p></details>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 1px solid #26262B">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 40px) 56px; display: flex; flex-direction: column; gap: 18px; font-size: 13px; color: #A7A7B0">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px; color: #EEF1F6">InstinctTrader</span>
+<a href="#terms" style="color: #C9C9D1">Terms</a><a href="#privacy" style="color: #C9C9D1">Privacy</a><a href="#risk" style="color: #C9C9D1">Risk disclosure</a><span>[CONTACT EMAIL]</span><span>[COMPANY NAME, COUNTRY]</span>
+</div>
+<p style="margin: 0; max-width: 980px">Futures trading involves substantial risk of loss and is not suitable for every investor. Past results do not guarantee future results. Signals are general information published to all subscribers at once and are not a recommendation for any individual's situation. Hypothetical or simulated results have inherent limits and are always marked as such.</p>
+<p style="margin: 0; max-width: 980px">Nasdaq-100 is a trademark of Nasdaq, Inc. InstinctTrader is not affiliated with or endorsed by Nasdaq, Inc. or CME Group. Chart data is supplied by [LICENSED DATA PROVIDER].</p>
+</div>
+</footer>
+</div>
+</body>
+</html>
